@@ -1,0 +1,30 @@
+#!/bin/sh
+# Puts "CachyOS (EAC)" first in the GRUB menu.
+# GRUB cannot boot the EAC kernel itself (that fails the EAC checks), so this
+# entry sets EFI BootNext to the CachyOS-signed systemd-boot and restarts.
+# The firmware entry number is looked up by its label on every grub-mkconfig,
+# so it keeps working if eac-setup recreates the entry.
+set -e
+
+command -v efibootmgr >/dev/null 2>&1 || exit 0
+
+num=$(efibootmgr 2>/dev/null \
+    | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} CachyOS EAC\([[:space:]].*\)\{0,1\}$/\1/p' \
+    | head -n1)
+
+if [ -z "$num" ]; then
+    echo "CachyOS EAC firmware entry not found, skipping the EAC menu entry" >&2
+    exit 0
+fi
+
+echo "Adding boot menu entry for CachyOS (EAC) via BootNext (Boot$num)" >&2
+
+cat <<EOF
+if [ "\$grub_platform" = "efi" ]; then
+  menuentry 'CachyOS (EAC)' --class cachyos --class os --id cachyos-eac-bootnext {
+    if bootnext $num; then
+      reboot
+    fi
+  }
+fi
+EOF

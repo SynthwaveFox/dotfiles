@@ -1,0 +1,18 @@
+[Unit]
+Description=Game mode: CPU performance energy preference while a game runs
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/game-mode
+Restart=on-failure
+RestartSec=5
+# Only needs to read /proc and write cpufreq sysfs files
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/sys/devices/system/cpu
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

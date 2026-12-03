@@ -75,6 +75,17 @@ def streams():
                     names.add(f.read().strip())
             except OSError:
                 pass
+            # comm is cut to 15 chars and a Wine audio thread can carry a thread
+            # name (e.g. "GameThread"), so also use the program from the command
+            # line: Proton games run as Z:\...\Game-Win64-Shipping.exe
+            try:
+                with open(f"/proc/{pid}/cmdline", "rb") as f:
+                    argv0 = f.read().split(b"\0")[0].decode(errors="replace")
+                prog = argv0.replace("\\", "/").rsplit("/", 1)[-1]
+                if prog.lower().endswith(".exe"):
+                    names.add(prog)
+            except OSError:
+                pass
         result[s["index"]] = {norm(n) for n in names if n}
     return result
 

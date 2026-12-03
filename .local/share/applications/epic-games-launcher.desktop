@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Epic Games Launcher
+Comment=Epic Games Store launcher (official Linux preview)
+Exec=/home/phoenix/Applications/EpicGamesLauncher-x86_64.AppImage %u
+Icon=epic-games-launcher
+Terminal=false
+Categories=Game;
+StartupWMClass=EpicGamesLauncher
+MimeType=x-scheme-handler/com.epicgames.launcher;

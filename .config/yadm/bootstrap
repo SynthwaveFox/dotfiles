@@ -12,7 +12,13 @@ sudo install -Dm644 "$DOT/etc/vconsole.conf"             /etc/vconsole.conf
 sudo install -Dm644 "$DOT/etc/modprobe.d/no-bluetooth.conf" /etc/modprobe.d/no-bluetooth.conf
 sudo install -Dm644 "$DOT/etc/pacman.d/hooks/nvidia.hook"   /etc/pacman.d/hooks/nvidia.hook
 sudo install -Dm644 -t /etc/udev/rules.d "$DOT"/etc/udev/rules.d/*.rules
-sudo systemctl enable greetd
+# game mode: CPU energy preference -> performance while a game runs
+sudo install -Dm755 "$DOT/usr-local-bin/game-mode"                /usr/local/bin/game-mode
+sudo install -Dm644 "$DOT/etc/systemd/system/game-mode.service"   /etc/systemd/system/game-mode.service
+# GRUB: first entry boots the CachyOS EAC entry via BootNext (needs eac-setup done)
+sudo install -Dm755 "$DOT/etc/grub.d/09_cachyos_eac"              /etc/grub.d/09_cachyos_eac
+sudo systemctl daemon-reload
+sudo systemctl enable greetd game-mode
 # audio group: keeps the mic/headset working while switched to a text console
 sudo usermod -aG audio "$USER"
 

@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""game-mode: while a game runs, set the CPU energy preference to "performance".
+
+Polls /proc every few seconds. A game is
+  - a Proton/Wine program: argv[0] ends in .exe and is not under C:\\windows
+    (Wine's own helpers) and not on IGNORE (launchers, crash reporters, EAC)
+  - Java Minecraft: a java process whose command line mentions minecraft
+When the last game exits, the EPP that was set before is restored.
+
+  game-mode            run the daemon (as root, from game-mode.service)
+  game-mode --check    print what is detected right now and exit (no root needed)
+"""
+import glob, os, sys, time
+
+POLL = 3
+EPP_FILES = "/sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference"
+GAME_EPP = "performance"
+
+# Lowercase .exe names that are never the game itself
+IGNORE = {
+    "fortniteclient-win64-shipping_eac_eos.exe",   # EAC wrapper; the game is a separate process
+    "fortnitelauncher.exe", "fortnitebootstrapper.exe",
+    "xalia.exe",                                   # Proton's accessibility helper
+    "easyanticheat.exe", "easyanticheat_eos.exe", "easyanticheat_eos_setup.exe",
+    "start_protected_game.exe",
+    "crashreportclient.exe", "unrealcefsubprocess.exe",
+    "steam.exe", "steamwebhelper.exe", "steamerrorreporter.exe", "steamerrorreporter64.exe",
+    "epicgameslauncher.exe", "epicwebhelper.exe",
+    "uplay.exe", "upc.exe", "eadesktop.exe", "galaxyclient.exe",
+}
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def argv(pid):
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return [p.decode(errors="replace") for p in f.read().split(b"\0") if p]
+    except OSError:
+        return []
+
+
+def game_name(args):
+    if not args:
+        return None
+    a0 = args[0]
+    low = a0.lower().replace("/", "\\")
+    if low.endswith(".exe"):
+        if "\\windows\\" in low:
+            return None
+        name = low.rsplit("\\", 1)[-1]
+        return None if name in IGNORE else a0.replace("/", "\\").rsplit("\\", 1)[-1]
+    if os.path.basename(a0).startswith("java") and "minecraft" in " ".join(args).lower():
+        return "Minecraft"
+    return None
+
+
+def running_games():
+    found = set()
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            name = game_name(argv(d))
+            if name:
+                found.add(name)
+    return found
+
+
+def read_epp():
+    files = sorted(glob.glob(EPP_FILES))
+    if not files:
+        return {}
+    out = {}
+    for f in files:
+        try:
+            with open(f) as fh:
+                out[f] = fh.read().strip()
+        except OSError:
+            pass
+    return out
+
+
+def write_epp(values):
+    for f, v in values.items():
+        try:
+            with open(f, "w") as fh:
+                fh.write(v)
+        except OSError as e:
+            log(f"could not write {f}: {e}")
+
+
+def main():
+    if "--check" in sys.argv:
+        games = running_games()
+        epp = set(read_epp().values())
+        print("games running:", ", ".join(sorted(games)) or "none")
+        print("CPU energy preference now:", ", ".join(sorted(epp)) or "unavailable")
+        return
+    if os.geteuid() != 0:
+        sys.exit("game-mode must run as root (use game-mode.service), or pass --check")
+    if not read_epp():
+        sys.exit("this CPU driver has no energy_performance_preference, nothing to do")
+
+    saved = None            # EPP values from before game mode, while it is on
+    try:
+        while True:
+            games = running_games()
+            if games and saved is None:
+                saved = read_epp()
+                write_epp({f: GAME_EPP for f in saved})
+                log(f"game mode on ({', '.join(sorted(games))}): CPU energy preference -> {GAME_EPP}")
+            elif not games and saved is not None:
+                write_epp(saved)
+                log(f"game mode off: CPU energy preference -> {', '.join(sorted(set(saved.values())))}")
+                saved = None
+            time.sleep(POLL)
+    finally:
+        if saved is not None:
+            write_epp(saved)
+            log("stopped: restored the CPU energy preference")
+
+
+if __name__ == "__main__":
+    main()

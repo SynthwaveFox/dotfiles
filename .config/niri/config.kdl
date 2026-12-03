@@ -140,6 +140,7 @@ output "HDMI-A-1" {
     scale 1
     position x=4480 y=400
 }
+
 cursor {
    xcursor-theme "Bibata-Modern-Amber"
    xcursor-size 24
@@ -447,6 +448,17 @@ window-rule {
    background-effect {
       blur true
    }
+}
+// No VRR on the AOC (DP-3): its VA panel dims/flickers whenever the refresh rate
+// moves (desktop, 30 FPS when unfocused, and every stutter in games).
+// Games: 1 wheel notch = 1 step. The mouse's scroll-factor 1.2 makes hotbars
+// (Fortnite, Minecraft) skip an item every few notches. Window-rule factors are
+// multiplied with the mouse's, so 1/1.2 gives exactly 1.0 here; change this
+// together with the mouse scroll-factor.
+window-rule {
+   match app-id="^steam_proton$"
+   match title="^Minecraft"
+   scroll-factor 0.833333
 }
 // Mako popups show on your screen but are blacked out in screen shares (Discord, OBS via portal).
 layer-rule {
