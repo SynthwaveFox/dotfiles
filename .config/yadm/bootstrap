@@ -10,8 +10,11 @@ sudo install -Dm440 "$DOT/etc/sudoers.d/side-monitors"   /etc/sudoers.d/side-mon
 sudo install -Dm440 "$DOT/etc/sudoers.d/chvt"            /etc/sudoers.d/chvt
 sudo install -Dm644 "$DOT/etc/vconsole.conf"             /etc/vconsole.conf
 sudo install -Dm644 "$DOT/etc/modprobe.d/no-bluetooth.conf" /etc/modprobe.d/no-bluetooth.conf
-sudo install -Dm644 "$DOT/etc/pacman.d/hooks/nvidia.hook"   /etc/pacman.d/hooks/nvidia.hook
 sudo install -Dm644 -t /etc/udev/rules.d "$DOT"/etc/udev/rules.d/*.rules
+# NVIDIA stays out of the initramfs: the EAC initramfs has to fit on the 100 MB ESP
+sudo install -Dm644 "$DOT/etc/mkinitcpio.conf"             /etc/mkinitcpio.conf
+# GRUB defaults: daily kernel on top, stale Windows on the Archive drive skipped
+sudo install -Dm644 "$DOT/etc/default/grub"                /etc/default/grub
 # game mode: CPU energy preference -> performance while a game runs
 sudo install -Dm755 "$DOT/usr-local-bin/game-mode"                /usr/local/bin/game-mode
 sudo install -Dm644 "$DOT/etc/systemd/system/game-mode.service"   /etc/systemd/system/game-mode.service
@@ -22,8 +25,18 @@ sudo systemctl enable greetd game-mode
 # audio group: keeps the mic/headset working while switched to a text console
 sudo usermod -aG audio "$USER"
 
+# CachyOS repos come first: packages.txt is CachyOS (kernels, EAC, paru/yay).
+# Set them up with their cachyos-repo.sh (keyring, mirrorlists, their pacman);
+# etc/pacman.conf here is the result, kept for reference, not installed.
+if ! grep -q '^\[cachyos\]' /etc/pacman.conf; then
+  echo "CachyOS repos missing: run cachyos-repo.sh from https://mirror.cachyos.org/cachyos-repo.tar.xz, then re-run bootstrap" >&2
+  exit 1
+fi
+
 # packages (repo first; AUR ones will error here, that's fine)
 sudo pacman -S --needed --noconfirm - < "$DOT/packages.txt" || true
+sudo mkinitcpio -P
+sudo grub-mkconfig -o /boot/grub/grub.cfg
 pipx install git+https://github.com/SynthwaveFox/fennia-mct || true
 # AUR (needs paru/yay already installed)
 paru -S --needed --noconfirm - < "$DOT/aur.txt" || true
@@ -39,3 +52,13 @@ sudo papirus-folders -C orange --theme Papirus-Dark || true
 
 systemctl --user daemon-reload
 systemctl --user enable --now gpu-clips.service deej.service swayidle.service || true
+
+cat <<'EOF'
+
+Not automated (firmware, done once by hand):
+  1. BIOS: Secure Boot Custom mode, Factory Key Provision off, Reset To Setup Mode
+  2. sudo sbctl create-keys && sudo sbctl enroll-keys -m   (no --firmware-builtin on this Gigabyte)
+  3. sudo sbctl sign -s on GRUB and the daily kernels, then Secure Boot on in BIOS
+  4. sudo eac-setup   (adds the CachyOS EAC CA, signed systemd-boot, EAC boot entry)
+  5. sudo grub-mkconfig -o /boot/grub/grub.cfg   (picks up the CachyOS (EAC) entry)
+EOF
