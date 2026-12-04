@@ -1,0 +1,6 @@
+# Nautilus and Dolphin both claim FileManager1 ("show in folder" from Brave,
+# Discord, etc.) and the system picked Nautilus. The user copy wins.
+[D-BUS Service]
+Name=org.freedesktop.FileManager1
+Exec=/usr/bin/dolphin --daemon
+SystemdService=plasma-dolphin.service

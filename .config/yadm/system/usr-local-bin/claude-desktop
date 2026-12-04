@@ -1,0 +1,11 @@
+#!/bin/sh
+# The claude-desktop package links /usr/bin/claude-desktop straight to the
+# Electron binary, so ~/.config/claude-desktop-flags.conf was never read.
+# This wrapper (first in PATH via /usr/local/bin) passes those flags in.
+# Without --password-store=gnome-libsecret the app finds no keyring under
+# niri, falls back to plain text and loses the sign-in on every restart.
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/claude-desktop-flags.conf"
+flags=""
+[ -r "$conf" ] && flags=$(grep -v '^[[:space:]]*#' "$conf" | tr '\n' ' ')
+# shellcheck disable=SC2086 # one flag per word, on purpose
+exec /usr/lib/claude-desktop/claude-desktop $flags "$@"

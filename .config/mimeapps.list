@@ -109,6 +109,27 @@ application/x-xz-compressed-tar=extract-here.desktop
 application/x-zstd-compressed-tar=extract-here.desktop
 application/x-lzma-compressed-tar=extract-here.desktop
 application/x-bzip-compressed-tar=extract-here.desktop
+x-scheme-handler/pttp=CiscoPacketTracerPtsa-9.0.1.desktop
+application/x-pka=CiscoPacketTracer-9.0.1.desktop
+application/x-pkt=CiscoPacketTracer-9.0.1.desktop
+application/x-pkz=CiscoPacketTracer-9.0.1.desktop
+application/x-pksz=CiscoPacketTracer-9.0.1.desktop
+inode/directory=org.kde.dolphin.desktop
+application/gzip=extract-here.desktop
+application/x-gzip=extract-here.desktop
+application/bzip2=extract-here.desktop
+application/x-bzip=extract-here.desktop
+application/x-xz=extract-here.desktop
+application/x-lzma=extract-here.desktop
+application/zstd=extract-here.desktop
+application/x-lzip=extract-here.desktop
+application/x-compress=extract-here.desktop
+application/x-7z-compressed-tar=extract-here.desktop
+application/x-lzip-compressed-tar=extract-here.desktop
+application/x-tarz=extract-here.desktop
+application/x-cpio=extract-here.desktop
+application/x-lha=extract-here.desktop
+application/x-xar=extract-here.desktop
 
 [Added Associations]
 x-scheme-handler/mailto=userapp-Thunderbird-KU8FY3.desktop;userapp-Thunderbird-05GOV3.desktop;
