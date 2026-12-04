@@ -794,12 +794,12 @@ binds {
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
-    // Save the last 30 s (gpu-clips.service), ShadowPlay-style
-    Alt+F10 hotkey-overlay-title="Save Clip" { spawn "systemctl" "--user" "kill" "--kill-whom=main" "-s" "USR1" "gpu-clips.service"; }
+    // Save the last 30 s (gpu-clips.service), ShadowPlay-style; clip-now notifies at once
+    Alt+F10 hotkey-overlay-title="Save Clip" { spawn-sh "~/.local/bin/clip-now"; }
     Alt+F1 hotkey-overlay-title="Game Screenshot" { spawn-sh "~/.local/bin/game-screenshot"; }
     // Same with crouch/sprint/walk held (Ctrl/Shift), like ShadowPlay
-    Ctrl+Alt+F10 hotkey-overlay-title=null { spawn "systemctl" "--user" "kill" "--kill-whom=main" "-s" "USR1" "gpu-clips.service"; }
-    Shift+Alt+F10 hotkey-overlay-title=null { spawn "systemctl" "--user" "kill" "--kill-whom=main" "-s" "USR1" "gpu-clips.service"; }
+    Ctrl+Alt+F10 hotkey-overlay-title=null { spawn-sh "~/.local/bin/clip-now"; }
+    Shift+Alt+F10 hotkey-overlay-title=null { spawn-sh "~/.local/bin/clip-now"; }
     Ctrl+Alt+F1 hotkey-overlay-title=null { spawn-sh "~/.local/bin/game-screenshot"; }
     Shift+Alt+F1 hotkey-overlay-title=null { spawn-sh "~/.local/bin/game-screenshot"; }
     Ctrl+Shift+Alt+F1 hotkey-overlay-title=null { spawn-sh "~/.local/bin/game-screenshot"; }

@@ -36,8 +36,15 @@ if [[ ${2:-} == screenshot ]]; then
 else
 	dest="$root/$game/$game $stamp.mp4" what=Clip icon=media-record
 fi
+# replace clip-now's "Saving clip…" notification instead of stacking a second one
+replace=()
+idfile=${XDG_RUNTIME_DIR:-/tmp}/clip-notify-id
+if [[ $what == Clip && -s $idfile ]]; then
+	replace=(-r "$(<"$idfile")")
+	rm -f "$idfile"
+fi
 if mv -n "$file" "$dest"; then
-	notify-send -a "Clips" -i "$icon" "$what saved" "$game" -t 4000
+	notify-send "${replace[@]}" -a "Clips" -i "$icon" "$what saved" "$game" -t 4000
 else
-	notify-send -a "Clips" -u critical "$what saved, but couldn't move it" "$file"
+	notify-send "${replace[@]}" -a "Clips" -u critical "$what saved, but couldn't move it" "$file"
 fi

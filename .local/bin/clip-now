@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Alt+F10 (niri): tell instant replay to save, and say so right away.
+# The save itself takes 5-10 s; clip-saved then replaces this notification.
+idfile=${XDG_RUNTIME_DIR:-/tmp}/clip-notify-id
+if systemctl --user -q is-active gpu-clips.service &&
+	systemctl --user kill --kill-whom=main -s USR1 gpu-clips.service; then
+	notify-send -p -a Clips -i media-record "Saving clip…" "Last 30 seconds" -t 20000 >"$idfile"
+else
+	notify-send -a Clips -u critical "Clip not saved" "Instant replay (gpu-clips.service) isn't running"
+fi
