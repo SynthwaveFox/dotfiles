@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Let Discord see anti-cheat-protected Proton games.
+
+On the EAC kernel a protected game (Fortnite, ...) hides /proc/<pid>/exe, so
+Discord can't tell it's a Wine process and never matches it to its game list.
+While such a game runs, this keeps a stand-in process alive whose exe ends in
+/wine64-preloader (a copy of `sleep`) and whose argv[0] is the game's Windows
+path - exactly what Discord reads from a normal Proton game. The game itself
+is never touched. The stand-in exits when the game does.
+"""
+import os, re, shutil, signal, subprocess, sys, time
+
+SHIM_DIR = os.path.expanduser("~/.local/share/discord-game-shim")
+SHIM = os.path.join(SHIM_DIR, "wine64-preloader")
+WIN_EXE = re.compile(r"^[A-Za-z]:[\\/].*\.exe$", re.I)
+UID = os.getuid()
+
+def protected_games():
+    found = set()
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.stat(f"/proc/{pid}").st_uid != UID:
+                continue
+            argv0 = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")[0].decode(errors="replace")
+            if not WIN_EXE.match(argv0):
+                continue
+            try:
+                os.readlink(f"/proc/{pid}/exe")
+            except PermissionError:
+                found.add(argv0)
+        except (OSError, IndexError):
+            continue
+    return found
+
+def main():
+    os.makedirs(SHIM_DIR, exist_ok=True)
+    if not os.path.exists(SHIM):
+        shutil.copy2(shutil.which("sleep"), SHIM)
+    shims = {}  # argv0 -> Popen
+
+    def stop(*_):
+        for p in shims.values():
+            p.terminate()
+        sys.exit(0)
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+
+    while True:
+        games = protected_games()
+        for argv0 in games - shims.keys():
+            shims[argv0] = subprocess.Popen([argv0, "infinity"], executable=SHIM)
+            print(f"shim up: {argv0}", flush=True)
+        for argv0 in list(shims):
+            if argv0 not in games or shims[argv0].poll() is not None:
+                shims.pop(argv0).terminate()
+                print(f"shim down: {argv0}", flush=True)
+        time.sleep(3)
+
+if __name__ == "__main__":
+    main()

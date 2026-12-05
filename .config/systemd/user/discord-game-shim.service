@@ -1,0 +1,9 @@
+[Unit]
+Description=Stand-in processes so Discord detects anti-cheat-protected games
+
+[Service]
+ExecStart=%h/.local/bin/discord-game-shim
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
