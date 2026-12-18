@@ -1,17 +1,53 @@
 #!/bin/sh
 # Sticky left-click macro (Stream Deck key): first press starts clicking the
 # left mouse button every 47 ms, the next press stops it. Uses ydotoold.
+# Shows a mako notification: a sticky "ON" one while clicking, replaced by a
+# short "OFF" one when stopped (app-name "autoclick" for mako criteria).
+# Every ~2 s it also taps A and D (80 ms each, order
+# alternating so momentum evens out) so the character jiggles in
+# place instead of standing still. Set JIGGLE_EVERY=0 to turn that off.
 export YDOTOOL_SOCKET=/run/ydotool/socket
-pidfile="${XDG_RUNTIME_DIR:-/tmp}/autoclick.pid"
+rundir="${XDG_RUNTIME_DIR:-/tmp}"
+pidfile="$rundir/autoclick.pid"
+notifile="$rundir/autoclick.notify-id"
+JIGGLE_EVERY=${JIGGLE_EVERY:-40}   # clicks between jiggles (~2 s)
+JIGGLE_HOLD=0.08                   # seconds each key is held
+
+notify() { # urgency timeout-ms summary body
+  id=$(cat "$notifile" 2>/dev/null)
+  if [ -n "$id" ]; then
+    notify-send -a autoclick -u "$1" -t "$2" -p -r "$id" "$3" "$4" > "$notifile" 2>/dev/null
+  else
+    notify-send -a autoclick -u "$1" -t "$2" -p "$3" "$4" > "$notifile" 2>/dev/null
+  fi
+}
 
 if [ -f "$pidfile" ] && kill "$(cat "$pidfile")" 2>/dev/null; then
   rm -f "$pidfile"
+  ydotool key 30:0 32:0 >/dev/null 2>&1   # never leave A or D held down
+  notify low 1500 "Autoclicker OFF" "Stopped clicking"
   exit 0
 fi
 
+notify normal 0 "Autoclicker ON" "Left click every 47 ms - press again to stop"
 (
+  n=0 flip=0
   while :; do
-    ydotool click 0xC0 >/dev/null 2>&1 || exit 1   # left button down + up
+    if ! ydotool click 0xC0 >/dev/null 2>&1; then   # left button down + up
+      rm -f "$pidfile"
+      notify critical 5000 "Autoclicker failed" "ydotoold not reachable at $YDOTOOL_SOCKET"
+      exit 1
+    fi
+    n=$((n + 1))
+    if [ "$JIGGLE_EVERY" -gt 0 ] && [ "$n" -ge "$JIGGLE_EVERY" ]; then
+      n=0
+      # alternate A,D / D,A so momentum from the first tap doesn't win every
+      # time, with a short gap so the game sees each key on its own
+      if [ "$flip" = 1 ]; then first=32 second=30 flip=0; else first=30 second=32 flip=1; fi
+      ydotool key "$first:1" >/dev/null 2>&1; sleep "$JIGGLE_HOLD"; ydotool key "$first:0" >/dev/null 2>&1
+      sleep 0.05
+      ydotool key "$second:1" >/dev/null 2>&1; sleep "$JIGGLE_HOLD"; ydotool key "$second:0" >/dev/null 2>&1
+    fi
     sleep 0.047
   done
 ) &
