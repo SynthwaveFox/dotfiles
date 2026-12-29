@@ -17,6 +17,10 @@ while true; do
   case "$choice" in
     "niri")
       [ -x /usr/local/bin/side-monitors ] && sudo -n /usr/local/bin/side-monitors on
+      # "master control" (cage) starts the portals without niri's desktop name,
+      # and they outlive it: screen share then has no picker. Start them fresh.
+      systemctl --user stop xdg-desktop-portal.service xdg-desktop-portal-gtk.service \
+        xdg-desktop-portal-gnome.service 2>/dev/null
       niri-session
       [ -x /usr/local/bin/side-monitors ] && sudo -n /usr/local/bin/side-monitors off
       exit ;;

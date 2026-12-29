@@ -340,6 +340,10 @@ spawn-at-startup "/usr/lib/polkit-kde-authentication-agent-1"
 spawn-at-startup "solaar" "--window=hide"
 spawn-at-startup "discord"
 spawn-at-startup "sonora"
+// Clear the stale lock from last session first: its PID often gets reused by
+// another startup app after boot, and Steam then exits thinking it is already running.
+// LD_PRELOAD extest: Steam Controller desktop mouse on Wayland (steam-for-linux#13185)
+spawn-sh-at-startup "rm -f ~/.steam/steam.pid; LD_PRELOAD=/usr/lib/libextest.so exec steam -silent"
 spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 spawn-at-startup "ghostty" "--config-file=/home/phoenix/.config/ghostty/mct" "--class=fennia.mct" "-e" "mct"
 spawn-sh-at-startup "swaybg -i ~/.wallpapers/Outrun1440.png -m fill"
@@ -541,7 +545,7 @@ binds {
     XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
     // -m: bring the scratchpad to the focused monitor (the hidden "scratch" workspace sits on the Dell)
-    Menu { spawn-sh "nscratch -m -id ghostty.ai -s 'ghostty --class=ghostty.ai --title=ai -e claude'"; }
+    Menu { spawn "fuzzel"; }
     // Media keys: control whatever is playing (Spotify, Brave, VLC...) via MPRIS
     XF86AudioPlay  allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
@@ -807,7 +811,7 @@ binds {
     Mod+Shift+Delete { spawn-sh "reboot now";}
     Mod+Escape { spawn "ghostty" "-e" "btop"; }
 
-    F10 {spawn-sh "wpctl set-mute @DEFAULT_SOURCE@ toggle"; }
+    // F10 {spawn-sh "wpctl set-mute @DEFAULT_SOURCE@ toggle"; }
 
     // Text consoles on purpose only: Mod+Ctrl+Alt+F1..F12 (Super held, so game combos
     // can't hit them). The desktop is on F1; on a console, Ctrl+Alt+F1 brings you back.

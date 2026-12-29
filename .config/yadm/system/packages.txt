@@ -3,6 +3,7 @@ adw-gtk-theme
 alacritty
 amd-ucode
 ark
+asciiquarium
 audacity
 base
 base-devel
@@ -23,9 +24,12 @@ cachyos-settings
 cachyos-v3-mirrorlist
 cachyos-v4-mirrorlist
 cage
+cava
 claude-code
 claude-desktop
 cliphist
+cmatrix
+cowsay
 cups
 discord
 dolphin
@@ -34,12 +38,15 @@ efibootmgr
 fastfetch
 ffmpegthumbnailer
 ffmpegthumbs
+figlet
 fuzzel
+fzf
 ghostty
 gimp
 git
 git-lfs
 github-cli
+glow
 gnome-keyring
 gpu-screen-recorder
 greetd
@@ -69,9 +76,12 @@ linux-cachyos-eac-nvidia-open
 linux-cachyos-headers
 linux-cachyos-nvidia-open
 linux-firmware
+lolcat
 loupe
 mako
+man-db
 maven
+mpv
 nano
 network-manager-applet
 networkmanager
@@ -84,6 +94,8 @@ ntfs-3g
 ntfsprogs
 nvidia-settings
 nvidia-utils
+nyancat
+obs-pipewire-audio-capture
 obs-studio
 opencl-nvidia
 os-prober
@@ -99,6 +111,7 @@ polkit-kde-agent
 python-filelock
 python-mutagen
 python-pipx
+python-zstandard
 qt5-wayland
 qt5ct
 qt6-wayland
@@ -126,6 +139,7 @@ tailscale
 telegram-desktop
 terminus-font
 thunderbird
+toilet
 tpm2-tools
 tree-sitter-cli
 ttf-jetbrains-mono-nerd
@@ -139,6 +153,7 @@ vlc-plugins-all
 waybar
 wev
 wget
+whipper
 wine-staging
 winetricks
 wireplumber
@@ -151,6 +166,7 @@ xwayland-satellite
 yadm
 yay
 yt-dlp
+zoxide
 zram-generator
 zsh
 zsh-autosuggestions

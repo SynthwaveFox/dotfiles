@@ -20,6 +20,7 @@ GAME_EPP = "performance"
 IGNORE = {
     "fortniteclient-win64-shipping_eac_eos.exe",   # EAC wrapper; the game is a separate process
     "fortnitelauncher.exe", "fortnitebootstrapper.exe",
+    "fortniteporting.exe",                         # asset tool, not a game
     "xalia.exe",                                   # Proton's accessibility helper
     "easyanticheat.exe", "easyanticheat_eos.exe", "easyanticheat_eos_setup.exe",
     "start_protected_game.exe",

@@ -112,7 +112,8 @@
     "format": "<span color='#ff8a00' size='larger'>{icon}</span>  {volume}%",
     "format-muted": "<span color='#7f849c' size='larger'>󰖁</span><span color='#7f849c'>  Muted</span>",
     "format-icons": ["󰕿", "󰖀", "󰕾"],
-    "tooltip-format": "{node_name}",
+    "tooltip-format": "{node_name}\nClick: choose output",
+    "on-click": "~/.local/bin/audio-output-picker",
     "scroll-step": 1
   },
   "wireplumber#source": {
